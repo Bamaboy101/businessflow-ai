@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Inquiry to human decision",
+    "locale": "en",
+    "output": "sequence.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/Bamaboy101/businessflow-ai",
+      "revision": "8afa3817bf9ecb47287ebec1175f7a3d2a127c44"
+    }
+  },
+  "participants": [
+    { "id": "person", "type": "external", "label": "Reviewer", "sublabel": "a person", "sources": [ { "path": "apps/web/index.html", "line": 290, "end_line": 298 } ] },
+    { "id": "web", "type": "frontend", "label": "React page", "sublabel": "index.html", "sources": [ { "path": "apps/web/index.html", "line": 121, "end_line": 163 } ] },
+    { "id": "guard", "type": "security", "label": "Edge guard", "sublabel": "guard.ts", "sources": [ { "path": "apps/api/src/guard.ts", "line": 68, "end_line": 114 } ] },
+    { "id": "api", "type": "backend", "label": "Hono routes", "sublabel": "index.ts", "sources": [ { "path": "apps/api/src/index.ts", "line": 107, "end_line": 212 } ] },
+    { "id": "db", "type": "database", "label": "D1", "sublabel": "session rows", "sources": [ { "path": "apps/api/schema.sql", "line": 1, "end_line": 30 } ] }
+  ],
+  "segments": [
+    { "from": 160, "to": 372, "label": "Intake" },
+    { "from": 392, "to": 544, "label": "Draft" },
+    { "from": 564, "to": 794, "label": "Human decision" }
+  ],
+  "messages": [
+    { "from": "web", "to": "guard", "y": 204, "label": "POST /api/inquiries", "variant": "emphasis", "citations": [ { "path": "apps/web/index.html", "line": 125, "end_line": 128 } ] },
+    { "from": "guard", "to": "web", "y": 240, "label": "413 too large, 429 too fast", "variant": "return", "detail": "Returned before any route runs. The limit is 120 requests per minute per session in one Worker isolate.", "citations": [ { "path": "apps/api/src/guard.ts", "line": 90, "end_line": 105 } ] },
+    { "from": "guard", "to": "api", "y": 276, "label": "pass with session id", "citations": [ { "path": "apps/api/src/guard.ts", "line": 112 } ] },
+    { "from": "api", "to": "db", "y": 312, "label": "store classified inquiry", "variant": "emphasis", "citations": [ { "path": "apps/api/src/index.ts", "line": 112, "end_line": 121 } ] },
+    { "from": "api", "to": "web", "y": 348, "label": "category and urgency", "variant": "return", "citations": [ { "path": "apps/api/src/index.ts", "line": 125 } ] },
+    { "from": "web", "to": "api", "y": 436, "label": "POST /api/draft", "variant": "emphasis", "detail": "Passes the same edge guard first.", "citations": [ { "path": "apps/web/index.html", "line": 140, "end_line": 143 } ] },
+    { "from": "api", "to": "db", "y": 472, "label": "find own inquiry, save draft", "citations": [ { "path": "apps/api/src/index.ts", "line": 136 }, { "path": "apps/api/src/index.ts", "line": 171, "end_line": 173 } ] },
+    { "from": "api", "to": "web", "y": 508, "label": "draft and source, or 404", "variant": "return", "detail": "404 when the inquiry does not belong to this session.", "citations": [ { "path": "apps/api/src/index.ts", "line": 139, "end_line": 150 } ] },
+    { "from": "person", "to": "web", "y": 608, "label": "Approve or Escalate", "variant": "emphasis", "citations": [ { "path": "apps/web/index.html", "line": 291, "end_line": 298 } ] },
+    { "from": "web", "to": "api", "y": 644, "label": "POST decide with actor", "variant": "emphasis", "detail": "Passes the same edge guard first.", "citations": [ { "path": "apps/web/index.html", "line": 153, "end_line": 156 } ] },
+    { "from": "api", "to": "web", "y": 680, "label": "404 not owned, 400 no actor", "variant": "return", "citations": [ { "path": "apps/api/src/index.ts", "line": 188, "end_line": 192 } ] },
+    { "from": "api", "to": "db", "y": 716, "label": "record decision and activity", "variant": "emphasis", "citations": [ { "path": "apps/api/src/index.ts", "line": 202, "end_line": 207 } ] },
+    { "from": "api", "to": "web", "y": 752, "label": "200, even if the write failed", "variant": "return", "detail": "D1 errors are caught and logged, then the decision is returned.", "citations": [ { "path": "apps/api/src/index.ts", "line": 209, "end_line": 211 } ] }
+  ],
+  "cards": [
+    { "dot": "amber", "title": "Where the human gate lives", "items": [ "The page asks a person to choose. The decide route itself does not require a draft to exist." ] },
+    { "dot": "slate", "title": "What does not change", "items": [ "The inquiry state stays queued after a decision." ] }
+  ]
+}
