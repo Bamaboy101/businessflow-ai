@@ -14,12 +14,12 @@ Small teams drown in repetitive inquiries. This project shows one way to keep a 
   <img src="docs/diagrams/architecture-light.svg" alt="Architecture diagram: GitHub Pages serves a React page, which calls a Cloudflare Worker where an edge guard passes allowed requests to Hono routes that use rules and policies in code and read and write Cloudflare D1">
 </picture>
 
-**Live application: https://bamaboy101.github.io/businessflow-ai/** (open it in any browser; no login and no installation).
+**Live application:** https://bamaboy101.github.io/businessflow-ai/ (open it in any browser; no login and no installation).
 
 | Service | Address |
 |---|---|
 | Frontend | https://bamaboy101.github.io/businessflow-ai/ |
-| Backend API | https://businessflow-api.marketmesh-api.workers.dev |
+| Backend API base | `https://businessflow-api.marketmesh-api.workers.dev` |
 | API health | https://businessflow-api.marketmesh-api.workers.dev/api/health |
 
 > Use synthetic inquiries only. Do not submit real customer data. No email is sent and no CRM is changed.
@@ -170,7 +170,7 @@ Technologies: React (CDN) and Tailwind standalone frontend, a Cloudflare Worker 
 
 A recorded browser acceptance run: https://github.com/Bamaboy101/businessflow-ai/actions/runs/43515496851
 
-All runs, Playwright HTML reports, screenshots and diagnostics: **https://github.com/Bamaboy101/businessflow-ai/actions**
+All runs, Playwright HTML reports, screenshots and diagnostics: https://github.com/Bamaboy101/businessflow-ai/actions
 
 ## Project layout
 
