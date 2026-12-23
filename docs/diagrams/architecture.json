@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "BusinessFlow AI architecture",
+    "locale": "en",
+    "output": "architecture.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/Bamaboy101/businessflow-ai",
+      "revision": "8afa3817bf9ecb47287ebec1175f7a3d2a127c44"
+    }
+  },
+  "layout": { "mode": "auto" },
+  "components": [
+    { "id": "pages", "type": "cloud", "label": "GitHub Pages", "sublabel": "Publishes index.html", "sources": [ { "path": ".github/workflows/pages.yml", "line": 38, "end_line": 55 } ] },
+    { "id": "web", "type": "frontend", "label": "React page", "sublabel": "Runs in the browser", "sources": [ { "path": "apps/web/index.html", "line": 44, "end_line": 61 } ] },
+    { "id": "guard", "type": "security", "label": "Edge guard", "sublabel": "Session, CORS, limits", "sources": [ { "path": "apps/api/src/guard.ts", "line": 68, "end_line": 114 } ] },
+    { "id": "routes", "type": "backend", "label": "Hono routes", "sublabel": "Intake, draft, decide", "sources": [ { "path": "apps/api/src/index.ts", "line": 107, "end_line": 212 } ] },
+    { "id": "rules", "type": "backend", "label": "Rules and policies", "sublabel": "Constants in code", "sources": [ { "path": "apps/api/src/index.ts", "line": 33, "end_line": 69 } ] },
+    { "id": "d1", "type": "database", "label": "Cloudflare D1", "sublabel": "Rows stamped by session", "sources": [ { "path": "apps/api/schema.sql", "line": 1, "end_line": 38 }, { "path": "wrangler.toml", "line": 5, "end_line": 8 } ] }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "Cloudflare Worker", "wraps": [ "guard", "routes", "rules" ] }
+  ],
+  "connections": [
+    { "from": "pages", "to": "web", "label": "serves page", "citations": [ { "path": ".github/workflows/pages.yml", "line": 40 } ] },
+    { "from": "web", "to": "guard", "label": "HTTPS JSON", "variant": "emphasis", "detail": "The page sends the x-demo-session header with each request once it has one.", "citations": [ { "path": "apps/web/index.html", "line": 38, "end_line": 50 } ] },
+    { "from": "guard", "to": "routes", "label": "allowed requests", "variant": "emphasis", "detail": "Oversized or throttled requests are answered with 413 or 429 and never reach a route.", "citations": [ { "path": "apps/api/src/guard.ts", "line": 90, "end_line": 112 } ] },
+    { "from": "routes", "to": "rules", "label": "classify and cite", "citations": [ { "path": "apps/api/src/index.ts", "line": 112, "end_line": 113 }, { "path": "apps/api/src/index.ts", "line": 141, "end_line": 158 } ] },
+    { "from": "routes", "to": "d1", "label": "read and write", "variant": "emphasis", "citations": [ { "path": "apps/api/src/index.ts", "line": 119, "end_line": 121 }, { "path": "apps/api/src/index.ts", "line": 202, "end_line": 207 } ] }
+  ],
+  "cards": [
+    { "dot": "amber", "title": "Failed writes are silent", "items": [ "A D1 error is logged and the route still answers 200." ] },
+    { "dot": "slate", "title": "Sandbox only", "items": [ "No email is sent, no CRM is changed, no language model is called." ] }
+  ]
+}
